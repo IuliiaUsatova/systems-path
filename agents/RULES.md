@@ -9,6 +9,7 @@
 | ------------------------ | ------------------------------------------- | --------- |
 | `Read(.env)`             | файл .env в проекте и подпапках             | 29 ноября |
 | `Read(.env.*)`           | .env.local, .env.production и любые другие  | 30 ноября |
+| `Read(*.env)`            | файлы, которые заканчиваются на .env        | 1 декабря |
 | `Read(~/.ssh/**)`        | вся папка с ключами                         | 29 ноября |
 | `Read(~/.config/gh/**)`  | токен GitHub для команды gh                 | 30 ноября |
 | `Read(~/.docker/**)`     | логины в реестры Docker                     | 30 ноября |
@@ -29,11 +30,28 @@
 | -------------------------------- | ------------------------------ | --------- |
 | `Edit(~/.claude/settings.json)`  | агент не меняет свои запреты   | 1 декабря |
 
-## Аудит: где ещё лежат секреты
+## Забор для git: .gitignore в корне проекта
+
+```
+.env
+.env.*
+*.env
+```
+
+## Аудит: где ещё лежат секреты на компьютере
 
 - Какие тайники есть: `ls -d ~/.git-credentials ~/.netrc ~/.aws ~/.kube ~/.docker ~/.config/gh ~/.config/glab-cli 2>/dev/null`
 - Где Git хранит пароли: `git config --global credential.helper` (хорошо: osxkeychain)
 - Нет ли токена в адресе: `git remote -v` в каждом проекте
+
+## Аудит репозитория (вывод с настоящими секретами никуда не вставлять)
+
+- Файлы с env в имени: `git ls-files | grep -i "env"`
+- Только имена переменных: `cut -d= -f1 файл`
+- Сколько файлов с маркерами: `git grep -il -E "password|secret|token" | wc -l`
+- По каким папкам: `git grep -il -E "password|secret|token" | cut -d/ -f1 | sort | uniq -c | sort -rn`
+- Удалённые файлы с секретными именами: `git log --all --diff-filter=D --name-only --pretty=format: | grep -iE "env|secret|key|pem|credential" | sort -u`
+- Слово в истории: `git log -p | grep "СЛОВО"`
 
 ## Перед запуском агента в проекте
 
